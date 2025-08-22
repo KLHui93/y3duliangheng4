@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三年级度量衡四则运算练习题</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <!-- Google Fonts for a better look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* A4 paper print settings, 1cm margin */
+        @page {
+            size: A4 portrait;
+            margin: 1cm;
+        }
+
+        /* General body styles */
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            background-color: #e2e8f0;
+        }
+
+        /* Control panel styles */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #ffffff;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            flex-wrap: wrap;
+        }
+        .controls label, .controls input, .controls button {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .controls input[type="number"], .controls input[type="text"] {
+            width: 120px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .controls input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.5);
+        }
+        .controls button {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .controls button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls #generateBtn {
+            background-color: #3b82f6;
+        }
+        .controls #generateBtn:active {
+            background-color: #2563eb;
+            transform: translateY(0);
+        }
+
+        .controls #printBtn {
+            background-color: #6b7280;
+        }
+        .controls #printBtn:active {
+            background-color: #4b5563;
+            transform: translateY(0);
+        }
+
+        .controls #checkBtn {
+            background-color: #10b981;
+        }
+        .controls #checkBtn:active {
+            background-color: #059669;
+            transform: translateY(0);
+        }
+
+        .controls #generateImageBtn {
+            background-color: #f59e0b;
+        }
+        .controls #generateImageBtn:active {
+            background-color: #d97706;
+            transform: translateY(0);
+        }
+
+        /* Page header and info bar styles */
+        .page-header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info-bar {
+            background-color: #ffffff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-summary {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1f2937;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Container for all problems */
+        .problems-container {
+            column-count: 2;
+            column-gap: 40px;
+        }
+
+        /* Individual problem item styles */
+        .problem-item {
+            font-size: 20px;
+            margin-bottom: 18px;
+            break-inside: avoid-column;
+        }
+        .problem-item input {
+            width: 80px;
+            padding: 6px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .problem-item input.correct {
+            border-color: #10b981;
+            background-color: #e0f2f1;
+            animation: pulseCorrect 0.5s ease-in-out;
+        }
+        
+        .problem-item input.incorrect {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            animation: shake 0.3s ease-in-out;
+        }
+        
+        .problem-item span {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Copyright info styles */
+        .copyright-info {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 2rem;
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid #d1d5db;
+        }
+
+        /* Pop-up modal styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 90%;
+            text-align: left;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #3b82f6;
+            text-align: center;
+        }
+
+        .modal-content p, .modal-content li {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        .modal-content button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .modal-content button:hover {
+            background-color: #2563eb;
+        }
+
+        /* Keyframe animations for visual feedback */
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Styles for printing */
+        @media print {
+            body {
+                padding: 0;
+                background-color: #fff;
+            }
+            .controls, .page-break, .result-summary, .modal {
+                display: none;
+            }
+            .problems-container {
+                column-count: 2;
+                column-gap: 30px;
+                display: block;
+            }
+            .problem-item {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Instruction Modal -->
+    <div id="instructionModal" class="modal">
+        <div class="modal-content">
+            <h2>游戏说明</h2>
+            <p>这个工具可以帮助你快速生成三年级加减乘除与度量衡的混合练习题。</p>
+            <p><strong>操作说明：</strong></p>
+            <ul>
+                <li><strong>生成题目：</strong> 点击「生成题目」按钮来创建一套新的练习题。</li>
+                <li><strong>填写姓名：：</strong> 在「学生姓名」框中输入你的名字，它会出现在打印的练习题上。</li>
+                <li><strong>检查答案：：</strong>
+                    <ul>
+                        <li><strong>单题检查：</strong> 在答案框中输入答案后，按下 **Enter 键** 即可立即检查。</li>
+                        <li><strong>总检查：</strong> 填写完所有题目后，点击「检查所有答案」按钮，即可看到总分。</li>
+                    </ul>
+                </li>
+                <li><strong>保存与打印：：</strong>
+                    <ul>
+                        <li><strong>生成图片：</strong> 点击「生成图片」按钮，可以将整个练习题页面保存为 PNG 图片。</li>
+                        <li><strong>打印：</strong> 点击「打印 (PDF)」按钮，可以打印或保存为 PDF 格式，方便离线使用。</li>
+                    </ul>
+                </li>
+            </ul>
+            <button onclick="closeModal()">好的，我知道了</button>
+        </div>
+    </div>
+
+
+    <div class="controls">
+        <label for="numProblems">生成题数：</label>
+        <input type="number" id="numProblems" value="20" min="1" max="200">
+        <label for="studentName">学生姓名：</label>
+        <input type="text" id="studentName" placeholder="在此输入你的名字">
+        <button id="generateBtn" onclick="generateProblems()">生成题目</button>
+        <button id="checkBtn" onclick="checkAllAnswers()">检查所有答案</button>
+        <button id="generateImageBtn" onclick="generateImage()">生成图片</button>
+        <button id="printBtn" onclick="window.print()">打印 (PDF)</button>
+    </div>
+
+    <div id="pageContent" class="page-content">
+        <div class="page-header">三年级度量衡四则运算练习题</div>
+        <div class="info-bar">
+            <div id="studentNameDisplay">姓名：</div>
+            <div id="currentDate"></div>
+        </div>
+        <div id="resultSummary" class="result-summary" style="display: none;"></div>
+        <div class="problems-container" id="problemsContainer"></div>
+        <div class="copyright-info">
+            <p>许峵育老师 巴音新村华文小学</p>
+        </div>
+    </div>
+
+    <script>
+        // Use Web Audio API for simple sound generation without external files
+        let audioContext;
+
+        /**
+         * Plays a sound for a correct answer.
+         */
+        function playCorrectSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 880; // A higher pitch for correct
+            gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+
+            // Fade out the sound to avoid a harsh click
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        /**
+         * Plays a sound for an incorrect answer.
+         */
+        function playIncorrectSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 220; // A lower pitch for incorrect
+            gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+
+            // Fade out the sound
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        /**
+         * Handles the keydown event on an input field.
+         * Checks the answer only if the Enter key is pressed.
+         * @param {KeyboardEvent} event The keyboard event.
+         * @param {HTMLInputElement} inputElement The input element where the event occurred.
+         */
+        function handleEnterKey(event, inputElement) {
+            if (event.key === 'Enter') {
+                checkSingleAnswer(inputElement);
+            }
+        }
+
+        /**
+         * Generates a specified number of unique random measurement conversion problems.
+         */
+        function generateProblems() {
+            const numProblems = document.getElementById('numProblems').value;
+            const container = document.getElementById('problemsContainer');
+            container.innerHTML = ''; // Clear existing problems
+            document.getElementById('resultSummary').style.display = 'none';
+
+            // A Set to store unique problem keys to prevent duplicates
+            const generatedProblems = new Set();
+            let problemCount = 0;
+
+            // Loop until the desired number of unique problems are generated
+            while (problemCount < numProblems) {
+                const problemTypes = [
+                    'add_kg', 'sub_kg', 'mul_kg', 'div_kg',
+                    'add_l', 'sub_l', 'mul_l', 'div_l',
+                    'add_m', 'sub_m', 'mul_m', 'div_m'
+                ];
+                const type = problemTypes[Math.floor(Math.random() * problemTypes.length)];
+                
+                let problem = '';
+                let problemKey = type;
+                let answer = {};
+
+                const units = {
+                    'kg': ['公斤', '克', 1000],
+                    'l': ['升', '毫升', 1000],
+                    'm': ['米', '厘米', 100]
+                };
+                const unitType = type.split('_')[1];
+                const [mainUnit, subUnit, conversionFactor] = units[unitType];
+
+                // Generate problem content and a unique key based on the type and values
+                switch (type) {
+                    case 'add_kg':
+                    case 'add_l':
+                    case 'add_m':
+                        let val1_add = Math.floor(Math.random() * 5) + 1;
+                        let unit1_add = Math.floor(Math.random() * (conversionFactor / 2)) + 1;
+                        let val2_add = Math.floor(Math.random() * 5) + 1;
+                        let unit2_add = Math.floor(Math.random() * (conversionFactor / 2)) + 1;
+                        
+                        let total1_add = (val1_add * conversionFactor) + unit1_add;
+                        let total2_add = (val2_add * conversionFactor) + unit2_add;
+                        
+                        let totalResult_add = total1_add + total2_add;
+                        let resultVal_add = Math.floor(totalResult_add / conversionFactor);
+                        let resultUnit_add = totalResult_add % conversionFactor;
+
+                        problem = `${val1_add} ${mainUnit} ${unit1_add} ${subUnit} + ${val2_add} ${mainUnit} ${unit2_add} ${subUnit} = <input type="text" class="answer-box" data-answer-type="main" onkeydown="handleEnterKey(event, this)"> ${mainUnit} <input type="text" class="answer-box" data-answer-type="sub" onkeydown="handleEnterKey(event, this)"> ${subUnit}`;
+                        problemKey += `_${val1_add}_${unit1_add}_${val2_add}_${unit2_add}`;
+                        answer = { main: resultVal_add, sub: resultUnit_add };
+                        break;
+                    
+                    case 'sub_kg':
+                    case 'sub_l':
+                    case 'sub_m':
+                        let val1_sub = Math.floor(Math.random() * 5) + 3; // Ensure first value is large enough
+                        let unit1_sub = Math.floor(Math.random() * (conversionFactor / 2)) + (conversionFactor / 2);
+                        let val2_sub = Math.floor(Math.random() * 2) + 1;
+                        let unit2_sub = Math.floor(Math.random() * (conversionFactor / 2)) + 1;
+
+                        let total1_sub = (val1_sub * conversionFactor) + unit1_sub;
+                        let total2_sub = (val2_sub * conversionFactor) + unit2_sub;
+
+                        if (total1_sub < total2_sub) {
+                            [total1_sub, total2_sub] = [total2_sub, total1_sub];
+                            val1_sub = Math.floor(total1_sub / conversionFactor);
+                            unit1_sub = total1_sub % conversionFactor;
+                            val2_sub = Math.floor(total2_sub / conversionFactor);
+                            unit2_sub = total2_sub % conversionFactor;
+                        }
+
+                        let totalResult_sub = total1_sub - total2_sub;
+                        let resultVal_sub = Math.floor(totalResult_sub / conversionFactor);
+                        let resultUnit_sub = totalResult_sub % conversionFactor;
+
+                        problem = `${val1_sub} ${mainUnit} ${unit1_sub} ${subUnit} - ${val2_sub} ${mainUnit} ${unit2_sub} ${subUnit} = <input type="text" class="answer-box" data-answer-type="main" onkeydown="handleEnterKey(event, this)"> ${mainUnit} <input type="text" class="answer-box" data-answer-type="sub" onkeydown="handleEnterKey(event, this)"> ${subUnit}`;
+                        problemKey += `_${val1_sub}_${unit1_sub}_${val2_sub}_${unit2_sub}`;
+                        answer = { main: resultVal_sub, sub: resultUnit_sub };
+                        break;
+
+                    case 'mul_kg':
+                    case 'mul_l':
+                    case 'mul_m':
+                        let val1_mul = Math.floor(Math.random() * 5) + 1;
+                        let unit1_mul = Math.floor(Math.random() * 10) * (conversionFactor / 10) + (conversionFactor / 10);
+                        let val2_mul = Math.floor(Math.random() * 5) + 2;
+
+                        let totalResult_mul = ((val1_mul * conversionFactor) + unit1_mul) * val2_mul;
+                        let resultVal_mul = Math.floor(totalResult_mul / conversionFactor);
+                        let resultUnit_mul = totalResult_mul % conversionFactor;
+
+                        problem = `${val1_mul} ${mainUnit} ${unit1_mul} ${subUnit} × ${val2_mul} = <input type="text" class="answer-box" data-answer-type="main" onkeydown="handleEnterKey(event, this)"> ${mainUnit} <input type="text" class="answer-box" data-answer-type="sub" onkeydown="handleEnterKey(event, this)"> ${subUnit}`;
+                        problemKey += `_${val1_mul}_${unit1_mul}_${val2_mul}`;
+                        answer = { main: resultVal_mul, sub: resultUnit_mul };
+                        break;
+                    
+                    case 'div_kg':
+                    case 'div_l':
+                    case 'div_m':
+                        let divisor = Math.floor(Math.random() * 4) + 2;
+                        let mainPart = Math.floor(Math.random() * 8) + 1;
+                        let subPart = Math.floor(Math.random() * 8) * (conversionFactor / 100);
+                        let total = (mainPart * conversionFactor) + subPart;
+                        
+                        while(total % divisor !== 0) {
+                            total++;
+                        }
+                        
+                        let totalDivided = total / divisor;
+                        let initialMain = Math.floor(total / conversionFactor);
+                        let initialSub = total % conversionFactor;
+                        
+                        let resultVal_div = Math.floor(totalDivided / conversionFactor);
+                        let resultUnit_div = totalDivided % conversionFactor;
+
+                        problem = `${initialMain} ${mainUnit} ${initialSub} ${subUnit} ÷ ${divisor} = <input type="text" class="answer-box" data-answer-type="main" onkeydown="handleEnterKey(event, this)"> ${mainUnit} <input type="text" class="answer-box" data-answer-type="sub" onkeydown="handleEnterKey(event, this)"> ${subUnit}`;
+                        problemKey += `_${initialMain}_${initialSub}_${divisor}`;
+                        answer = { main: resultVal_div, sub: resultUnit_div };
+                        break;
+                }
+
+                // Check if this problem is unique. If not, try again in the next loop iteration.
+                if (!generatedProblems.has(problemKey)) {
+                    generatedProblems.add(problemKey);
+                    
+                    const problemItem = document.createElement('div');
+                    problemItem.className = 'problem-item';
+                    problemItem.innerHTML = `<span>${problemCount + 1}.</span> ${problem}`;
+                    
+                    // Store the correct answers in data attributes for each input
+                    for (const type in answer) {
+                        const input = problemItem.querySelector(`[data-answer-type="${type}"]`);
+                        if (input) {
+                            input.setAttribute('data-answer', answer[type]);
+                        }
+                    }
+
+                    container.appendChild(problemItem);
+                    problemCount++;
+                }
+            }
+        }
+
+        /**
+         * Checks a single input field's answer and provides immediate feedback.
+         * @param {HTMLInputElement} inputElement The input element to check.
+         */
+        function checkSingleAnswer(inputElement) {
+            const userAnswer = inputElement.value.trim();
+            const correctAnswer = inputElement.getAttribute('data-answer');
+
+            // Do nothing if the input is empty
+            if (userAnswer === '') {
+                inputElement.classList.remove('correct', 'incorrect');
+                return;
+            }
+
+            // Remove previous feedback classes
+            inputElement.classList.remove('correct', 'incorrect');
+
+            if (userAnswer === String(correctAnswer)) {
+                inputElement.classList.add('correct');
+                playCorrectSound();
+            } else {
+                inputElement.classList.add('incorrect');
+                playIncorrectSound();
+            }
+        }
+
+        /**
+         * Checks all user's answers and provides a summary.
+         */
+        function checkAllAnswers() {
+            const problems = document.querySelectorAll('.problem-item');
+            let correctCount = 0;
+            let totalProblems = 0;
+
+            problems.forEach(problem => {
+                const inputs = problem.querySelectorAll('.answer-box');
+                let allCorrectForProblem = true;
+                let hasAnswer = false;
+
+                inputs.forEach(input => {
+                    const userAnswer = input.value.trim();
+                    const correctAnswer = input.getAttribute('data-answer');
+                    
+                    if (userAnswer === '') {
+                        allCorrectForProblem = false; // Mark problem as not fully answered
+                    } else {
+                        hasAnswer = true;
+                        if (userAnswer !== String(correctAnswer)) {
+                            allCorrectForProblem = false;
+                        }
+                        // Apply immediate feedback for each input
+                        input.classList.remove('correct', 'incorrect');
+                        if (userAnswer === String(correctAnswer)) {
+                            input.classList.add('correct');
+                        } else {
+                            input.classList.add('incorrect');
+                        }
+                    }
+                });
+
+                if (hasAnswer) {
+                    totalProblems++;
+                    if (allCorrectForProblem) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            const summary = document.getElementById('resultSummary');
+            if (totalProblems > 0) {
+                summary.textContent = `你答对了 ${correctCount} 题，总共 ${totalProblems} 题。`;
+                summary.style.display = 'block';
+                // Play sound based on overall result
+                if (correctCount === totalProblems) {
+                    playCorrectSound();
+                } else {
+                    playIncorrectSound();
+                }
+            } else {
+                summary.style.display = 'none';
+            }
+        }
+
+        /**
+         * Generates and downloads a PNG image of the content.
+         */
+        function generateImage() {
+            // Target the main content area to be captured
+            const pageContent = document.getElementById('pageContent');
+            
+            // Check if there is content to capture
+            if (pageContent.children.length <= 1) {
+                alert('请先生成题目和作答，再生成图片。');
+                return;
+            }
+
+            // Temporarily hide the buttons for a cleaner image
+            const controls = document.querySelector('.controls');
+            controls.style.display = 'none';
+            
+            // Use html2canvas to render the content as a canvas
+            html2canvas(pageContent, { scale: 2, useCORS: true }).then(canvas => {
+                // Restore the buttons
+                controls.style.display = 'flex';
+
+                // Get the image data as a URL
+                const imageDataUrl = canvas.toDataURL('image/png');
+                
+                // Create a temporary link element to trigger the download
+                const link = document.createElement('a');
+                link.href = imageDataUrl;
+                
+                // Get the student's name for the filename
+                const studentName = document.getElementById('studentName').value.trim();
+                const fileName = studentName ? `四则运算练习题-${studentName}-结果.png` : '四则运算练习题-结果.png';
+                link.download = fileName;
+                
+                // Append the link to the body and click it to trigger download
+                document.body.appendChild(link);
+                link.click();
+                
+                // Clean up the temporary link element
+                document.body.removeChild(link);
+            }).catch(error => {
+                // Restore the buttons in case of an error
+                controls.style.display = 'flex';
+                console.error('An error occurred while generating the image:', error);
+                alert('生成图片时出错，请重试。');
+            });
+        }
+        
+        /**
+         * Updates the student's name and the current date on the page.
+         */
+        function updateInfoBar() {
+            const studentNameInput = document.getElementById('studentName');
+            const studentNameDisplay = document.getElementById('studentNameDisplay');
+            const currentDateElement = document.getElementById('currentDate');
+
+            // Update name display based on input
+            studentNameInput.addEventListener('input', () => {
+                const name = studentNameInput.value.trim();
+                studentNameDisplay.textContent = name ? `姓名：${name}` : '姓名：';
+            });
+            
+            // Format and display the current date
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = (today.getMonth() + 1).toString().padStart(2, '0');
+            const day = today.getDate().toString().padStart(2, '0');
+            currentDateElement.textContent = `日期：${year}年${month}月${day}日`;
+        }
+        
+        /**
+         * Opens the instruction modal.
+         */
+        function openModal() {
+            document.getElementById('instructionModal').classList.add('open');
+        }
+
+        /**
+         * Closes the instruction modal.
+         */
+        function closeModal() {
+            document.getElementById('instructionModal').classList.remove('open');
+        }
+
+        // Generate problems, update the info bar, and show the modal on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            generateProblems();
+            updateInfoBar();
+            openModal(); // Show the instruction modal on page load
+        });
+    </script>
+
+</body>
+</html>
